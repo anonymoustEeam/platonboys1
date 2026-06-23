@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="uz" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QrQ — Qaroqchilar Jamoasi</title>
+
+    <!-- Tailwind + Fonts + Icons -->
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/plus-jakarta-sans@5.0.20/index.min.css" />
+    <link rel="shortcut icon" href="./cloud_hacker_icon_175845.png" type="image/x-icon" />
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .line-clamp-1 {
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* Admin sidebar transition */
+        .admin-sidebar {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .admin-sidebar.closed {
+            transform: translateX(-100%);
+        }
+        @media (min-width: 1024px) {
+            .admin-sidebar.closed {
+                transform: translateX(0);
+            }
+        }
+
+        .table-wrap::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .table-wrap::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 8px;
+        }
+        .table-wrap::-webkit-scrollbar-thumb {
+            background: #c4c4c4;
+            border-radius: 8px;
+        }
+        .table-wrap::-webkit-scrollbar-thumb:hover {
+            background: #a0a0a0;
+        }
+
+        .modal-backdrop {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+        }
+
+        .card-enter {
+            animation: fadeUp 0.4s ease both;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Qidiruv maydoni fokuslanganda */
+        .search-input:focus {
+            outline: none;
+            ring: 2px solid #6366f1;
+            border-color: #6366f1;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+    <!-- ============================================================ -->
+    <!-- HEADER (Sticky)                                               -->
+    <!-- ============================================================ -->
+    <header class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg border-b border-slate-200/60 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 gap-4">
+
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-2 shrink-0">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-indigo-500/30">
+                        QrQ
+                    </div>
+                    <span class="text-lg font-bold bg-gradient-to-r from-indigo-600 to-violet-600 bg-clip-text text-transparent hidden sm:block">
+                        Qaroqchi
+                    </span>
+                </a>
+
+                <!-- Search (desktop) -->
+                <div class="flex-1 max-w-md hidden md:block">
+                    <div class="relative">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="text" id="searchDesktop" placeholder="Qidiruv... rasmlar, videolar, o'yinlar"
+                               class="search-input w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 focus:bg-white transition-all" />
+                    </div>
+                </div>
+
+                <!-- Nav (desktop) -->
+                <nav class="hidden lg:flex items-center gap-1">
+                    <a href="#" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">Bosh sahifa</a>
+                    <a href="#rasmlar" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">Rasmlar</a>
+                    <a href="#videolar" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">Videolar</a>
+                    <a href="#oyinlar" class="px-3 py-2 text-sm font-medium text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">O'yinlar</a>
+                </nav>
+
+                <!-- Right Actions -->
+                <div class="flex items-center gap-2">
+                    <button id="adminToggleBtn"
+                            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-indigo-600 bg-indigo-50 border border-indigo-100 rounded-lg hover:bg-indigo-100 transition">
+                        <i class="fa-solid fa-shield-halved text-[10px]"></i>
+                        Admin Panel
+                    </button>
+                    <button class="md:hidden p-2 text-slate-600 hover:bg-slate-100 rounded-lg" id="mobileMenuBtn">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-pink-400 to-rose-500 flex items-center justify-center text-white text-xs font-bold shadow-md ring-2 ring-white cursor-pointer">
+                        A
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Search -->
+            <div class="md:hidden pb-3">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchMobile" placeholder="Qidiruv..."
+                           class="search-input w-full pl-10 pr-4 py-2.5 bg-slate-100 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu" class="hidden lg:hidden border-t border-slate-200 bg-white">
+            <div class="px-4 py-3 space-y-1">
+                <a href="#" class="block px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50 rounded-lg">Bosh sahifa</a>
+                <a href="#rasmlar" class="block px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50 rounded-lg">Rasmlar</a>
+                <a href="#videolar" class="block px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50 rounded-lg">Videolar</a>
+                <a href="#oyinlar" class="block px-3 py-2 text-sm font-medium text-slate-700 hover:bg-indigo-50 rounded-lg">O'yinlar</a>
+                <button id="mobileAdminBtn" class="block w-full text-left px-3 py-2 text-sm font-semibold text-indigo-600 bg-indigo-50 rounded-lg">
+                    <i class="fa-solid fa-shield-halved text-xs mr-1"></i> Admin Panel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ============================================================ -->
+    <!-- MAIN CONTENT                                                 -->
+    <!-- ============================================================ -->
+    <main id="app">
+
+        <!-- ========================================================== -->
+        <!-- HERO                                                       -->
+        <!-- ========================================================== -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+            <div class="absolute inset-0 opacity-30"
+                 style="background-image: url('https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1200&h=600&fit=crop'); background-size: cover; background-position: center;">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/60 to-transparent"></div>
+            <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-28">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur border border-white/20 rounded-full text-xs font-medium mb-5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Yangi kontentlar qo'shildi
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-4">
+                        Qaroqchilar <span class="bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">jamoasi</span>
+                    </h1>
+                    <p class="text-lg text-slate-300 leading-relaxed mb-8">
+                        Sarguzashtlar dunyosiga xush kelibsiz. Rasmlar, videolar va o'yinlar — barchasi bir joyda.
+                    </p>
+                    <div class="flex flex-wrap gap-3">
+                        <a href="#rasmlar" class="inline-flex items-center gap-2 px-5 py-3 bg-white text-slate-900 rounded-xl font-semibold text-sm hover:bg-slate-100 transition shadow-lg">
+                            <i class="fa-solid fa-compass"></i> Kashf etish
+                        </a>
+                        <a href="#oyinlar" class="inline-flex items-center gap-2 px-5 py-3 bg-white/10 backdrop-blur border border-white/20 text-white rounded-xl font-semibold text-sm hover:bg-white/20 transition">
+                            <i class="fa-solid fa-gamepad"></i> O'yinlarni ko'rish
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- RASMLAR (Images) – 8 cards                                 -->
+        <!-- ========================================================== -->
+        <section id="rasmlar" class="py-16 sm:py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-end justify-between mb-8 gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Rasmlar sahifasi va sarguzashtlar</h2>
+                        <p class="text-sm text-slate-500 mt-1.5">Eng sara va ilhomlantiruvchi tasvirlar to'plami</p>
+                    </div>
+                    <a href="#" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700 shrink-0">
+                        Barchasini ko'rish <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5" id="imagesGrid">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <div class="sm:hidden mt-6 text-center">
+                    <a href="#" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600">
+                        Barchasini ko'rish <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- VIDEOLAR (Videos) – 8 cards                                -->
+        <!-- ========================================================== -->
+        <section id="videolar" class="py-16 sm:py-20 bg-white border-y border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-end justify-between mb-8 gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Videolar sahifasi va sarguzashtlar</h2>
+                        <p class="text-sm text-slate-500 mt-1.5">Eng qiziqarli video lavhalar va hikoyalar</p>
+                    </div>
+                    <a href="#" class="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:text-indigo-700 shrink-0">
+                        Barchasini ko'rish <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5" id="videosGrid">
+                    <!-- Rendered by JS -->
+                </div>
+
+                <div class="sm:hidden mt-6 text-center">
+                    <a href="#" class="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600">
+                        Barchasini ko'rish <i class="fa-solid fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+<!-- ========================================================== -->
+<!-- O'YINLAR (Games)                                           -->
+<!-- ========================================================== -->
+<h1 id="oyinlar" style="text-align: center; font-size: 40px;" class="pt-8 mb-6">
+    <strong>O'yinlar bo'limiga xush kelibsiz</strong>
+</h1>
+
+<!-- Grid tizimi yordamida kartochkalarni tekislash -->
+<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 w-full max-w-6xl mx-auto py-6 px-4">
+
+    <!-- Iloncha o'yini -->
+    <a href="https://github.io" target="_blank"
+       class="flex flex-col bg-white border border-indigo-100 rounded-2xl overflow-hidden shadow-md hover:shadow-xl hover:-translate-y-1.5 transition duration-300 group">
+        <div class="w-full aspect-square bg-slate-50 p-2 flex items-center justify-center">
+            <img class="w-full h-full object-contain rounded-xl transition duration-300 group-hover:scale-105" src="./1782125179e3c7.png" alt="iloncha" />
+        </div>
+        <div class="flex items-center justify-between p-4 bg-white text-indigo-600 font-bold text-sm">
+            <span>Iloncha o'yini</span>
+            <i class="fa-solid fa-circle-play text-xl transition duration-300 group-hover:text-indigo-500"></i>
+        </div>
+    </a>
+
+    <!-- Mashina o'yini -->
+    <a href="https://github.io" target="_blank"
+       class="flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1.5 transition duration-300 group">
+        <div class="w-full aspect-square bg-slate-50 p-2 flex items-center justify-center">
+            <img class="w-full h-full object-contain rounded-xl transition duration-300 group-hover:scale-105" src="./1782125705c4e9.png" alt="mashina" />
+        </div>
+        <div class="flex items-center justify-between p-4 bg-white text-slate-700 font-bold text-sm">
+            <span>Mashina o'yini</span>
+            <i class="fa-solid fa-circle-play text-xl text-slate-400 transition duration-300 group-hover:text-slate-600"></i>
+        </div>
+    </a>
+
+    <!-- Formula 1 -->
+    <a href="https://crazygames.com" target="_blank"
+       class="flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1.5 transition duration-300 group">
+        <div class="w-full aspect-square bg-slate-50 p-2 flex items-center justify-center">
+            <img class="w-full h-full object-contain rounded-xl transition duration-300 group-hover:scale-105" src="./formula.png" alt="formula1" />
+        </div>
+        <div class="flex items-center justify-between p-4 bg-white text-slate-700 font-bold text-sm">
+            <span>Formula 1</span>
+            <i class="fa-solid fa-circle-play text-xl text-slate-400 transition duration-300 group-hover:text-slate-600"></i>
+        </div>
+    </a>
+
+    <!-- Sonic -->
+    <a href="https://github.io" target="_blank"
+       class="flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1.5 transition duration-300 group">
+        <div class="w-full aspect-square bg-slate-50 p-2 flex items-center justify-center">
+            <img class="w-full h-full object-contain rounded-xl transition duration-300 group-hover:scale-105" src="./soni1k.png" alt="sonic" />
+        </div>
+        <div class="flex items-center justify-between p-4 bg-white text-slate-700 font-bold text-sm">
+            <span>Sonic</span>
+            <i class="fa-solid fa-circle-play text-xl text-slate-400 transition duration-300 group-hover:text-slate-600"></i>
+        </div>
+    </a>
+
+    <!-- Koinot Jangi -->
+    <a href="https://github.io" target="_blank"
+       class="flex flex-col bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-1.5 transition duration-300 group">
+        <div class="w-full aspect-square bg-slate-50 p-2 flex items-center justify-center">
+            <img class="w-full h-full object-contain rounded-xl transition duration-300 group-hover:scale-105" src="./12314.png" alt="koinot" />
+        </div>
+        <div class="flex items-center justify-between p-4 bg-white text-slate-700 font-bold text-sm">
+            <span>Koinot Jangi</span>
+            <i class="fa-solid fa-circle-play text-xl text-slate-400 transition duration-300 group-hover:text-slate-600"></i>
+        </div>
+    </a>
+
+</div>
+
+
+        <!-- ========================================================== -->
+        <!-- SHARHLAR (Comments)                                        -->
+        <!-- ========================================================== -->
+        <section id="sharhlar" class="py-16 sm:py-20 bg-white border-y border-slate-100">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Sharhlar</h2>
+                    <p class="text-sm text-slate-500 mt-1.5">Foydalanuvchilarimiz fikrlari</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5" id="commentsGrid">
+                    <!-- Rendered by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================== -->
+        <!-- CONTACT (Bog'lanish)                                       -->
+        <!-- ========================================================== -->
+<section id="boglanish" class="py-16 sm:py-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-8 sm:p-12 lg:p-16">
+            <div class="absolute -top-24 -right-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-24 -left-24 w-96 h-96 bg-violet-500/20 rounded-full blur-3xl"></div>
+
+            <div class="relative grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 bg-white/10 backdrop-blur border border-white/20 rounded-full text-xs font-medium text-indigo-200 mb-5">
+                        <i class="fa-solid fa-envelope"></i> Biz bilan bog'laning
+                    </div>
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
+                        Savollaringiz bormi? <br />
+                        <span class="bg-gradient-to-r from-indigo-300 to-violet-300 bg-clip-text text-transparent">Yozib qoldiring</span>
+                    </h2>
+                    <p class="text-slate-300 leading-relaxed mb-8 max-w-md">
+                        Biz sizning fikr-mulohazalaringizni qadrlaymiz. Quyidagi forma orqali bizga murojaat qiling — tez orada javob beramiz.
+                    </p>
+                    <div class="flex flex-wrap gap-4 text-sm">
+                        <div class="flex items-center gap-2 text-slate-300">
+                            <i class="fa-solid fa-check-circle text-emerald-400"></i> 24 soat ichida javob
+                        </div>
+                        <div class="flex items-center gap-2 text-slate-300">
+                            <i class="fa-solid fa-check-circle text-emerald-400"></i> Bepul konsultatsiya
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Formspree uchun o'zgartirilgan forma -->
+                <form action="https://formspree.io/f/mjgqvbay" method="POST" class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1" for="name">Ismingiz</label>
+                        <input type="text" id="name" name="name" placeholder="To'liq ism" required
+                               class="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition-colors" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1" for="email">Email</label>
+                        <input type="email" id="email" name="email" placeholder="siz@email.com" required
+                               class="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition-colors" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-1" for="message">Xabar</label>
+                        <textarea id="message" name="message" placeholder="Xabaringizni yozing..." required rows="4"
+                                  class="w-full px-4 py-3 bg-gray-800/50 border border-gray-700 rounded-lg text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition-colors resize-none"></textarea>
+                    </div>
+                    <div class="pt-2">
+                        <button type="submit"
+                                class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white font-medium rounded-xl shadow-lg shadow-indigo-500/20 transition-all transform active:scale-95 cursor-pointer">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Yuborish</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+    </main>
+
+    <!-- ============================================================ -->
+    <!-- ADMIN PANEL (toggleable)                                     -->
+    <!-- ============================================================ -->
+    <div id="adminPanel" class="fixed inset-0 z-[100] hidden">
+        <!-- Backdrop -->
+        <div class="absolute inset-0 modal-backdrop" id="adminBackdrop"></div>
+
+        <!-- Panel Container -->
+        <div class="relative w-full h-full max-w-7xl mx-auto flex items-stretch p-4 pointer-events-none">
+            <div class="w-full bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col lg:flex-row pointer-events-auto border border-slate-200">
+
+                <!-- ========== SIDEBAR ========== -->
+                <aside class="lg:w-64 bg-slate-50 border-b lg:border-b-0 lg:border-r border-slate-200 p-5 flex-shrink-0 admin-sidebar">
+                    <div class="flex items-center gap-2 mb-6">
+                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-xs">
+                            QrQ
+                        </div>
+                        <span class="text-sm font-bold text-slate-800">Admin Panel</span>
+                        <button class="ml-auto lg:hidden text-slate-400 hover:text-slate-600" id="adminCloseBtn">
+                            <i class="fa-solid fa-xmark text-xl"></i>
+                        </button>
+                    </div>
+
+                    <nav class="space-y-1" id="adminNav">
+                        <button data-view="dashboard"
+                                class="admin-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-indigo-600 bg-indigo-50 transition">
+                            <i class="fa-solid fa-gauge-high w-5 text-center"></i> Dashboard
+                        </button>
+                        <button data-view="videos"
+                                class="admin-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-video w-5 text-center"></i> Videolar
+                        </button>
+                        <button data-view="images"
+                                class="admin-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                            <i class="fa-solid fa-image w-5 text-center"></i> Rasmlar
+                        </button>
+                    </nav>
+                </aside>
+
+                <!-- ========== MAIN ADMIN CONTENT ========== -->
+                <div class="flex-1 flex flex-col min-h-0 overflow-hidden">
+
+                    <!-- Admin header -->
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-white">
+                        <h2 class="text-lg font-bold text-slate-800" id="adminViewTitle">Dashboard</h2>
+                        <button class="hidden lg:block text-slate-400 hover:text-slate-600" id="adminCloseBtnDesktop">
+                            <i class="fa-solid fa-xmark text-xl"></i>
+                        </button>
+                    </div>
+
+                    <!-- Scrollable content -->
+                    <div class="flex-1 overflow-y-auto p-6 bg-slate-50/50">
+
+                        <!-- ===== DASHBOARD VIEW ===== -->
+                        <div id="adminView-dashboard" class="admin-view">
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium text-slate-500">Jami videolar</span>
+                                        <span class="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600">
+                                            <i class="fa-solid fa-video text-sm"></i>
+                                        </span>
+                                    </div>
+                                    <p class="text-2xl font-bold text-slate-900 mt-2" id="statVideos">0</p>
+                                </div>
+                                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium text-slate-500">Jami rasmlar</span>
+                                        <span class="w-8 h-8 rounded-lg bg-violet-100 flex items-center justify-center text-violet-600">
+                                            <i class="fa-solid fa-image text-sm"></i>
+                                        </span>
+                                    </div>
+                                    <p class="text-2xl font-bold text-slate-900 mt-2" id="statImages">0</p>
+                                </div>
+                                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium text-slate-500">Jami ko'rishlar</span>
+                                        <span class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                            <i class="fa-solid fa-eye text-sm"></i>
+                                        </span>
+                                    </div>
+                                    <p class="text-2xl font-bold text-slate-900 mt-2" id="statViews">0</p>
+                                </div>
+                                <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                                    <div class="flex items-center justify-between">
+                                        <span class="text-sm font-medium text-slate-500">Jami o'yinlar</span>
+                                        <span class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center text-amber-600">
+                                            <i class="fa-solid fa-gamepad text-sm"></i>
+                                        </span>
+                                    </div>
+                                    <p class="text-2xl font-bold text-slate-900 mt-2">5</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+                                <h3 class="text-sm font-semibold text-slate-800 mb-3">Tezkor harakatlar</h3>
+                                <div class="flex flex-wrap gap-3">
+                                    <button data-nav="images" class="admin-quick-btn inline-flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg text-sm font-medium hover:bg-indigo-100 transition">
+                                        <i class="fa-solid fa-plus"></i> Yangi rasm qo'shish
+                                    </button>
+                                    <button data-nav="videos" class="admin-quick-btn inline-flex items-center gap-2 px-4 py-2 bg-violet-50 text-violet-600 rounded-lg text-sm font-medium hover:bg-violet-100 transition">
+                                        <i class="fa-solid fa-plus"></i> Yangi video qo'shish
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ===== VIDEOS VIEW ===== -->
+                        <div id="adminView-videos" class="admin-view hidden">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-semibold text-slate-800">Videolar ro'yxati</h3>
+                                <button class="admin-add-btn inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 transition" data-target="video">
+                                    <i class="fa-solid fa-plus"></i> Qo'shish
+                                </button>
+                            </div>
+                            <div class="table-wrap overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-slate-50 border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">#</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Sarlavha</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Kategoriya</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Ko'rishlar</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Harakat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminVideoTableBody">
+                                        <!-- Rendered by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- ===== IMAGES VIEW ===== -->
+                        <div id="adminView-images" class="admin-view hidden">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-sm font-semibold text-slate-800">Rasmlar ro'yxati</h3>
+                                <button class="admin-add-btn inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 text-white text-xs font-semibold rounded-lg hover:bg-indigo-700 transition" data-target="image">
+                                    <i class="fa-solid fa-plus"></i> Qo'shish
+                                </button>
+                            </div>
+                            <div class="table-wrap overflow-x-auto bg-white rounded-xl border border-slate-200 shadow-sm">
+                                <table class="w-full text-sm">
+                                    <thead class="bg-slate-50 border-b border-slate-200">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">#</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Sarlavha</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Kategoriya</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Ko'rishlar</th>
+                                            <th class="px-4 py-3 text-left font-semibold text-slate-600">Harakat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="adminImageTableBody">
+                                        <!-- Rendered by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                    </div><!-- /scrollable -->
+                </div><!-- /main admin content -->
+            </div><!-- /panel container -->
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- ADD ITEM MODAL                                               -->
+    <!-- ============================================================ -->
+    <div id="addModal" class="fixed inset-0 z-[110] hidden">
+        <div class="absolute inset-0 modal-backdrop" id="modalBackdrop"></div>
+        <div class="absolute inset-0 flex items-center justify-center p-4 pointer-events-none">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg pointer-events-auto border border-slate-200 p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-slate-800" id="modalTitle">Yangi <span id="modalTypeLabel">video</span> qo'shish</h3>
+                    <button class="text-slate-400 hover:text-slate-600" id="modalCloseBtn">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
+                <form id="addItemForm" class="space-y-4">
+                    <input type="hidden" id="formType" value="video" />
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Sarlavha *</label>
+                        <input type="text" id="formTitle" placeholder="Masalan: Yangi sarguzasht" required
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 transition" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Kategoriya *</label>
+                        <input type="text" id="formCategory" placeholder="Masalan: Sarguzasht" required
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 transition" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Rasm / Video URL *</label>
+                        <input type="url" id="formUrl" placeholder="https://example.com/media.jpg" required
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 transition" />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tavsif (ixtiyoriy)</label>
+                        <input type="text" id="formDesc" placeholder="Qisqacha tavsif..."
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:border-indigo-400 transition" />
+                    </div>
+                    <button type="submit"
+                            class="w-full py-2.5 bg-gradient-to-r from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 text-white font-semibold rounded-lg transition shadow-md">
+                        <i class="fa-solid fa-plus mr-1"></i> Qo'shish
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- FOOTER                                                       -->
+    <!-- ============================================================ -->
+<footer class="bg-slate-900 text-slate-400 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Ustunlarni 3 ta teng qismga ajratamiz, elementlar joyida mukammal turadi -->
+        <div class="grid grid-cols-1 md:grid-cols-3 items-center gap-6">
+            
+            <!-- 1-USTUN: Chap tarafdagi bo'shliqni to'ldiruvchi foydali havolalar -->
+            <div class="flex items-center justify-center md:justify-start gap-4 text-xs font-medium tracking-wide uppercase">
+                <a href="#" class="hover:text-indigo-400 transition-colors duration-300">Bosh sahifa</a>
+                <span class="text-slate-700">•</span>
+                <a href="#" class="hover:text-indigo-400 transition-colors duration-300">Xizmatlar</a>
+                <span class="text-slate-700">•</span>
+                <a href="#" class="hover:text-indigo-400 transition-colors duration-300">Bogʻlanish</a>
+            </div>
+
+            <!-- 2-USTUN: Aynan geometrik markazda turuvchi mualliflik huquqi va logotip -->
+            <div class="flex items-center justify-center gap-2.5 bg-slate-800/30 px-4 py-2 rounded-xl border border-slate-800/50 justify-self-center">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-bold text-xs shrink-0 shadow-lg shadow-indigo-500/20">
+                    QrQ
+                </div>
+                <p class="text-sm font-medium text-slate-300 whitespace-nowrap">
+                    © 2026 QrQ. <span class="text-slate-400 font-normal">Barcha huquqlar himoyalangan.</span> 
+                    <span class="text-indigo-400 font-semibold ml-1">50-717-67-34</span>
+                </p>
+            </div>
+
+            <!-- 3-USTUN: O'ng tarafdagi ijtimoiy tarmoq piktogrammalari -->
+            <div class="flex items-center justify-center md:justify-end gap-3">
+                <a href="https://t.me/Nurmuhammad7236371" target="_blank"
+                   class="w-9 h-9 rounded-lg bg-slate-800/60 border border-slate-700/40 hover:bg-indigo-600 flex items-center justify-center text-slate-400 hover:text-white transition-all duration-300 hover:-translate-y-0.5">
+                    <i class="fa-brands fa-telegram text-base"></i>
+                </a>
+                <a href="https://instagram.com/nurmuhammadteshayev_1" target="_blank"
+                   class="w-9 h-9 rounded-lg bg-slate-800/60 border border-slate-700/40 hover:bg-pink-600 flex items-center justify-center text-slate-400 hover:text-white transition-all duration-300 hover:-translate-y-0.5">
+                    <i class="fa-brands fa-instagram text-base"></i>
+                </a>
+                <a href="https://youtube.com/@NurmuhammadTishayev" target="_blank"
+                   class="w-9 h-9 rounded-lg bg-slate-800/60 border border-slate-700/40 hover:bg-red-600 flex items-center justify-center text-slate-400 hover:text-white transition-all duration-300 hover:-translate-y-0.5">
+                    <i class="fa-brands fa-youtube text-base"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</footer>
+
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT — Full State + Rendering + Admin + Search         -->
+    <!-- ============================================================ -->
+    <script>
+        /**
+         * ================================================================
+         *  STATE — Central data store. All content derives from these
+         *  arrays. Mutate them and call renderAll() to refresh UI.
+         *  This design makes it trivial to swap in a real backend API.
+         * ================================================================
+         */
+        const state = {
+            videos: [
+                { id: 1, title: 'Dengiz jangi haqida hujjatli film', category: 'Hujjatli', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
+                    views: '45.2K', duration: '04:15' },
+                { id: 2, title: 'Jungli sirlari: yangi kashfiyot', category: 'Sarguzasht', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&h=300&fit=crop',
+                    views: '28.9K', duration: '12:30' },
+                { id: 3, title: 'Kapitan hikoyasi: haqiqiy voqea', category: 'Tarix', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
+                    views: '67.1K', duration: '08:42' },
+                { id: 4, title: "Bo'ronli kechada sayohat", category: 'Sarguzasht', url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=300&fit=crop',
+                    views: '19.4K', duration: '06:18' },
+                { id: 5, title: "Xazina qidirish: to'liq qo'llanma", category: "Qo'llanma", url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&h=300&fit=crop',
+                    views: '34.8K', duration: '15:05' },
+                { id: 6, title: 'Okean sirlari: chuqurlikda', category: 'Ilmiy', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
+                    views: '52.3K', duration: '09:20' },
+                { id: 7, title: "Qaroqchilar kuni: bayram lavhalari", category: 'Bayram', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&h=300&fit=crop',
+                    views: '11.7K', duration: '03:45' },
+                { id: 8, title: "Dengiz qal'asi: tarixiy sayohat", category: 'Tarix', url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=300&fit=crop',
+                    views: '23.1K', duration: '07:55' },
+            ],
+            images: [
+                { id: 1, title: "Qaroqchi kemasi sarguzashti", category: 'Dengiz', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
+                    views: '12.4K', likes: 342 },
+                { id: 2, title: "Yo'qolgan xazina xaritasi", category: 'Xazina', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&h=300&fit=crop',
+                    views: '8.7K', likes: 187 },
+                { id: 3, title: 'Sirli ibodatxona izlari', category: "O'rmon", url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=300&fit=crop',
+                    views: '15.2K', likes: 421 },
+                { id: 4, title: 'Kapitan Blackbeard portreti', category: 'Portret', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
+                    views: '21.1K', likes: 569 },
+                { id: 5, title: "Mayak va bo'ronli dengiz", category: 'Manzara', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&h=300&fit=crop',
+                    views: '9.3K', likes: 203 },
+                { id: 6, title: 'Qora marvarid kemasi', category: 'Dengiz', url: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=400&h=300&fit=crop',
+                    views: '18.6K', likes: 478 },
+                { id: 7, title: 'Qadimiy tangalar xazinasi', category: 'Xazina', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&h=300&fit=crop',
+                    views: '6.9K', likes: 154 },
+                { id: 8, title: 'Palma daraxtlari va quyosh botishi', category: 'Manzara', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=400&h=300&fit=crop',
+                    views: '14.5K', likes: 312 },
+            ],
+            comments: [
+                { name: 'Aziz R.', letter: 'A', color: 'from-indigo-500 to-violet-500',
+                    text: 'Ajoyib platforma! Rasmlar juda sifatli va ilhomlantiruvchi. Har kuni yangi kontent qo\'shilayotgani quvonarli.',
+                    rating: 5 },
+                { name: 'Madina K.', letter: 'M', color: 'from-pink-500 to-rose-500',
+                    text: "O'yinlar bo'limi menga juda yoqdi. Interfeys sodda va tushunarli, bolalarim ham qiziqib o'ynayapti.",
+                    rating: 5 },
+                { name: 'Jasur T.', letter: 'J', color: 'from-emerald-500 to-teal-500',
+                    text: 'Video kontentlar professional darajada. Sarguzasht mavzulari juda qiziqarli va sifatli ishlangan.',
+                    rating: 4 },
+                { name: 'Nilufar S.', letter: 'N', color: 'from-amber-500 to-orange-500',
+                    text: 'Dizayn zamonaviy va qulay. Mobil versiyasi ham mukammal ishlaydi. Rahmat jamoaga!', rating: 5 },
+                { name: 'Bobur A.', letter: 'B', color: 'from-cyan-500 to-blue-500',
+                    text: "Eng yaxshi o'zbek tilidagi kontent platformalaridan biri. Davom eting, biz sizni qo'llab-quvvatlaymiz!",
+                    rating: 5 },
+            ]
+        };
+
+        // ================================================================
+        //  SEARCH STATE
+        // ================================================================
+        let searchQuery = '';
+
+        // ================================================================
+        //  RENDER FUNCTIONS — all rely strictly on state + searchQuery
+        // ================================================================
+
+        /** Get filtered items based on search query */
+        function getFilteredVideos() {
+            if (!searchQuery.trim()) return state.videos;
+            const q = searchQuery.toLowerCase().trim();
+            return state.videos.filter(v =>
+                v.title.toLowerCase().includes(q) ||
+                v.category.toLowerCase().includes(q)
+            );
+        }
+
+        function getFilteredImages() {
+            if (!searchQuery.trim()) return state.images;
+            const q = searchQuery.toLowerCase().trim();
+            return state.images.filter(i =>
+                i.title.toLowerCase().includes(q) ||
+                i.category.toLowerCase().includes(q)
+            );
+        }
+
+        /** Render image cards into #imagesGrid */
+        function renderImages() {
+            const grid = document.getElementById('imagesGrid');
+            const items = getFilteredImages();
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-results col-span-full flex flex-col items-center justify-center py-16 text-slate-400">
+                        <i class="fa-solid fa-search text-4xl mb-4 opacity-40"></i>
+                        <p class="text-lg font-medium text-slate-600">Hech narsa topilmadi</p>
+                        <p class="text-sm">"${searchQuery}" bo'yicha natijalar yo'q</p>
+                    </div>
+                `;
+                return;
+            }
+
+            items.forEach((item, idx) => {
+                const card = document.createElement('article');
+                card.className =
+                    'group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden card-enter';
+                card.style.animationDelay = (idx * 50) + 'ms';
+                card.innerHTML = `
+                    <div class="relative aspect-[4/5] overflow-hidden bg-slate-100">
+                        <img src="${item.url}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
+                        <span class="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur text-[10px] font-bold text-indigo-600 rounded-full uppercase tracking-wide">${item.category}</span>
+                        <button class="like-btn absolute top-3 right-3 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-white transition-all hover:scale-110" data-id="${item.id}" data-liked="false">
+                            <i class="fa-regular fa-heart text-sm"></i>
+                        </button>
+                        <button class="download-btn absolute bottom-3 right-3 w-8 h-8 bg-white/90 backdrop-blur rounded-full flex items-center justify-center text-slate-500 hover:text-indigo-600 transition-all hover:scale-110" data-url="${item.url}" data-title="${item.title}" title="Yuklab olish">
+                            <i class="fa-solid fa-download text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-3.5">
+                        <h3 class="text-sm font-semibold text-slate-900 line-clamp-2 mb-2">${item.title}</h3>
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                                <i class="fa-regular fa-eye text-slate-400"></i>
+                                <span>${item.views}</span>
+                                <span class="mx-1">·</span>
+                                <i class="fa-regular fa-heart text-slate-400"></i>
+                                <span class="likes-count" data-id="${item.id}">${item.likes}</span>
+                            </div>
+                            <button class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                                <i class="fa-regular fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            // Bind like buttons
+            document.querySelectorAll('.like-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = parseInt(btn.dataset.id);
+                    const img = state.images.find(i => i.id === id);
+                    if (!img) return;
+                    const icon = btn.querySelector('i');
+                    const liked = btn.dataset.liked === 'true';
+                    btn.dataset.liked = !liked;
+                    if (!liked) {
+                        icon.classList.remove('fa-regular');
+                        icon.classList.add('fa-solid');
+                        btn.classList.add('text-rose-500');
+                        btn.classList.remove('text-slate-400');
+                        img.likes += 1;
+                    } else {
+                        icon.classList.remove('fa-solid');
+                        icon.classList.add('fa-regular');
+                        btn.classList.remove('text-rose-500');
+                        btn.classList.add('text-slate-400');
+                        img.likes -= 1;
+                    }
+                    // Update the likes count display
+                    const countSpan = document.querySelector(`.likes-count[data-id="${id}"]`);
+                    if (countSpan) countSpan.textContent = img.likes;
+                    renderAdminTables();
+                    updateStats();
+                });
+            });
+
+            // Bind download buttons
+            document.querySelectorAll('.download-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const url = btn.dataset.url;
+                    const title = btn.dataset.title;
+                    // Simulate download by opening in new tab
+                    window.open(url, '_blank');
+                    // In production, use fetch + blob for actual download
+                });
+            });
+        }
+
+        /** Render video cards into #videosGrid */
+        function renderVideos() {
+            const grid = document.getElementById('videosGrid');
+            const items = getFilteredVideos();
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = `
+                    <div class="no-results col-span-full flex flex-col items-center justify-center py-16 text-slate-400">
+                        <i class="fa-solid fa-search text-4xl mb-4 opacity-40"></i>
+                        <p class="text-lg font-medium text-slate-600">Hech narsa topilmadi</p>
+                        <p class="text-sm">"${searchQuery}" bo'yicha natijalar yo'q</p>
+                    </div>
+                `;
+                return;
+            }
+
+            items.forEach((item, idx) => {
+                const card = document.createElement('article');
+                card.className =
+                    'group bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden card-enter';
+                card.style.animationDelay = (idx * 50) + 'ms';
+                card.innerHTML = `
+                    <div class="relative aspect-[4/5] overflow-hidden bg-slate-900">
+                        <img src="${item.url}" alt="${item.title}" loading="lazy" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-slate-900/20"></div>
+                        <button class="absolute inset-0 flex items-center justify-center group/play">
+                            <span class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-white group-hover/play:scale-110 group-hover/play:bg-white group-hover/play:text-indigo-600 transition-all duration-300 shadow-lg">
+                                <i class="fa-solid fa-play text-lg ml-1"></i>
+                            </span>
+                        </button>
+                        <span class="absolute bottom-3 right-3 px-2 py-1 bg-black/70 backdrop-blur text-[10px] font-bold text-white rounded-md">${item.duration || '00:00'}</span>
+                        <span class="absolute top-3 left-3 px-2.5 py-1 bg-white/90 backdrop-blur text-[10px] font-bold text-indigo-600 rounded-full uppercase tracking-wide">${item.category}</span>
+                    </div>
+                    <div class="p-3.5">
+                        <h3 class="text-sm font-semibold text-slate-900 line-clamp-2 mb-2">${item.title}</h3>
+                        <div class="flex items-center gap-1.5 text-xs text-slate-500">
+                            <i class="fa-regular fa-eye text-slate-400"></i>
+                            <span>${item.views} ko'rilgan</span>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /** Render comments into #commentsGrid */
+        function renderComments() {
+            const grid = document.getElementById('commentsGrid');
+            grid.innerHTML = '';
+            state.comments.forEach((item) => {
+                const stars = Array.from({ length: 5 }, (_, i) =>
+                    `<i class="fa-solid fa-star text-[10px] ${i < item.rating ? 'text-amber-400' : 'text-slate-200'}"></i>`
+                ).join('');
+                const card = document.createElement('article');
+                card.className =
+                    'bg-white rounded-2xl border border-slate-100 shadow-sm p-5 hover:shadow-lg transition-all duration-300 flex flex-col';
+                card.innerHTML = `
+                    <div class="flex gap-0.5 mb-3">${stars}</div>
+                    <p class="text-sm text-slate-600 italic leading-relaxed mb-5 flex-1">"${item.text}"</p>
+                    <div class="flex items-center gap-3 pt-4 border-t border-slate-100">
+                        <div class="w-9 h-9 rounded-full bg-gradient-to-br ${item.color} flex items-center justify-center text-white text-xs font-bold shadow-md">${item.letter}</div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">${item.name}</p>
+                            <p class="text-xs text-slate-400">Foydalanuvchi</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        /** Render admin tables for videos & images */
+        function renderAdminTables() {
+            // Videos table
+            const vBody = document.getElementById('adminVideoTableBody');
+            vBody.innerHTML = '';
+            state.videos.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-100 hover:bg-slate-50/70 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-slate-500 text-xs">${idx + 1}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800 text-sm line-clamp-1">${item.title}</td>
+                    <td class="px-4 py-3 text-slate-600 text-sm">${item.category}</td>
+                    <td class="px-4 py-3 text-slate-600 text-sm">${item.views}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2">
+                            <button class="admin-edit-btn text-indigo-600 hover:text-indigo-800 transition" data-type="video" data-id="${item.id}" title="Tahrirlash">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="admin-delete-btn text-rose-500 hover:text-rose-700 transition" data-type="video" data-id="${item.id}" title="O'chirish">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                vBody.appendChild(tr);
+            });
+
+            // Images table
+            const iBody = document.getElementById('adminImageTableBody');
+            iBody.innerHTML = '';
+            state.images.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-100 hover:bg-slate-50/70 transition';
+                tr.innerHTML = `
+                    <td class="px-4 py-3 text-slate-500 text-xs">${idx + 1}</td>
+                    <td class="px-4 py-3 font-medium text-slate-800 text-sm line-clamp-1">${item.title}</td>
+                    <td class="px-4 py-3 text-slate-600 text-sm">${item.category}</td>
+                    <td class="px-4 py-3 text-slate-600 text-sm">${item.views}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex items-center gap-2">
+                            <button class="admin-edit-btn text-indigo-600 hover:text-indigo-800 transition" data-type="image" data-id="${item.id}" title="Tahrirlash">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                            <button class="admin-delete-btn text-rose-500 hover:text-rose-700 transition" data-type="image" data-id="${item.id}" title="O'chirish">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                iBody.appendChild(tr);
+            });
+
+            // Bind delete buttons
+            document.querySelectorAll('.admin-delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const type = btn.dataset.type;
+                    const id = parseInt(btn.dataset.id);
+                    if (confirm(`${type === 'video' ? 'Videoni' : 'Rasmni'} o'chirishga ishonchingiz komilmi?`)) {
+                        if (type === 'video') {
+                            state.videos = state.videos.filter(v => v.id !== id);
+                        } else {
+                            state.images = state.images.filter(i => i.id !== id);
+                        }
+                        renderAll();
+                    }
+                });
+            });
+
+            // Bind edit buttons — simple prompt-based edit
+            document.querySelectorAll('.admin-edit-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const type = btn.dataset.type;
+                    const id = parseInt(btn.dataset.id);
+                    const item = type === 'video' ?
+                        state.videos.find(v => v.id === id) :
+                        state.images.find(i => i.id === id);
+                    if (!item) return;
+                    const newTitle = prompt('Sarlavhani o\'zgartiring:', item.title);
+                    if (newTitle && newTitle.trim()) {
+                        item.title = newTitle.trim();
+                        const newCat = prompt('Kategoriyani o\'zgartiring:', item.category);
+                        if (newCat && newCat.trim()) item.category = newCat.trim();
+                        renderAll();
+                    }
+                });
+            });
+
+            updateStats();
+        }
+
+        /** Update dashboard stats */
+        function updateStats() {
+            document.getElementById('statVideos').textContent = state.videos.length;
+            document.getElementById('statImages').textContent = state.images.length;
+            const totalViews = [...state.videos, ...state.images].reduce((acc, item) => {
+                const num = parseFloat(item.views) || 0;
+                return acc + num;
+            }, 0);
+            document.getElementById('statViews').textContent = totalViews.toFixed(1) + 'K';
+        }
+
+        /** Render everything — the master render function */
+        function renderAll() {
+            renderImages();
+            renderVideos();
+            renderComments();
+            renderAdminTables();
+            updateStats();
+        }
+
+        // ================================================================
+        //  LIVE SEARCH — unified handler for desktop + mobile
+        // ================================================================
+
+        function handleSearch(e) {
+            searchQuery = e.target.value;
+            renderImages();
+            renderVideos();
+            // Also update admin tables (they show full state, not filtered)
+            renderAdminTables();
+        }
+
+        const searchDesktop = document.getElementById('searchDesktop');
+        const searchMobile = document.getElementById('searchMobile');
+
+        searchDesktop.addEventListener('input', handleSearch);
+        searchMobile.addEventListener('input', (e) => {
+            searchDesktop.value = e.target.value;
+            handleSearch(e);
+        });
+        // Sync desktop when mobile changes and vice versa
+        searchDesktop.addEventListener('input', () => {
+            searchMobile.value = searchDesktop.value;
+        });
+
+        // ================================================================
+        //  ADMIN PANEL TOGGLE
+        // ================================================================
+
+        const adminPanel = document.getElementById('adminPanel');
+        const adminBackdrop = document.getElementById('adminBackdrop');
+        const adminCloseBtn = document.getElementById('adminCloseBtn');
+        const adminCloseBtnDesktop = document.getElementById('adminCloseBtnDesktop');
+
+        function openAdmin() {
+            adminPanel.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            switchAdminView('dashboard');
+        }
+
+        function closeAdmin() {
+            adminPanel.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('adminToggleBtn').addEventListener('click', openAdmin);
+        document.getElementById('mobileAdminBtn').addEventListener('click', openAdmin);
+        adminBackdrop.addEventListener('click', closeAdmin);
+        adminCloseBtn.addEventListener('click', closeAdmin);
+        adminCloseBtnDesktop.addEventListener('click', closeAdmin);
+
+        // ================================================================
+        //  ADMIN NAVIGATION
+        // ================================================================
+
+        const adminNavBtns = document.querySelectorAll('.admin-nav-btn');
+        const adminViews = {
+            dashboard: document.getElementById('adminView-dashboard'),
+            videos: document.getElementById('adminView-videos'),
+            images: document.getElementById('adminView-images'),
+        };
+        const viewTitles = {
+            dashboard: 'Dashboard',
+            videos: 'Videolar',
+            images: 'Rasmlar'
+        };
+
+        function switchAdminView(view) {
+            Object.values(adminViews).forEach(el => el.classList.add('hidden'));
+            if (adminViews[view]) adminViews[view].classList.remove('hidden');
+            document.getElementById('adminViewTitle').textContent = viewTitles[view] || 'Dashboard';
+            adminNavBtns.forEach(btn => {
+                btn.classList.remove('text-indigo-600', 'bg-indigo-50');
+                btn.classList.add('text-slate-600');
+                if (btn.dataset.view === view) {
+                    btn.classList.add('text-indigo-600', 'bg-indigo-50');
+                    btn.classList.remove('text-slate-600');
+                }
+            });
+            if (view === 'videos' || view === 'images') renderAdminTables();
+            if (view === 'dashboard') updateStats();
+        }
+
+        adminNavBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                switchAdminView(btn.dataset.view);
+            });
+        });
+
+        // Quick action buttons (dashboard)
+        document.querySelectorAll('.admin-quick-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.nav;
+                if (target) {
+                    switchAdminView(target);
+                    openAddModal(target === 'images' ? 'image' : 'video');
+                }
+            });
+        });
+
+        // "Add" buttons in admin views
+        document.querySelectorAll('.admin-add-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                openAddModal(btn.dataset.target);
+            });
+        });
+
+        // ================================================================
+        //  ADD ITEM MODAL
+        // ================================================================
+
+        const addModal = document.getElementById('addModal');
+        const modalBackdrop = document.getElementById('modalBackdrop');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+        const modalTypeLabel = document.getElementById('modalTypeLabel');
+        const formType = document.getElementById('formType');
+        const formTitle = document.getElementById('formTitle');
+        const formCategory = document.getElementById('formCategory');
+        const formUrl = document.getElementById('formUrl');
+        const formDesc = document.getElementById('formDesc');
+        const addForm = document.getElementById('addItemForm');
+
+        function openAddModal(type) {
+            modalTypeLabel.textContent = type === 'image' ? 'rasm' : 'video';
+            formType.value = type;
+            formTitle.value = '';
+            formCategory.value = '';
+            formUrl.value = '';
+            formDesc.value = '';
+            addModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddModal() {
+            addModal.classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        modalBackdrop.addEventListener('click', closeAddModal);
+        modalCloseBtn.addEventListener('click', closeAddModal);
+
+        addForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const type = formType.value;
+            const title = formTitle.value.trim();
+            const category = formCategory.value.trim();
+            const url = formUrl.value.trim();
+            const desc = formDesc.value.trim();
+
+            if (!title || !category || !url) {
+                alert('Iltimos, barcha maydonlarni to\'ldiring.');
+                return;
+            }
+
+            const newId = type === 'video' ?
+                Math.max(0, ...state.videos.map(v => v.id)) + 1 :
+                Math.max(0, ...state.images.map(i => i.id)) + 1;
+
+            if (type === 'video') {
+                state.videos.push({
+                    id: newId,
+                    title,
+                    category,
+                    url,
+                    views: '0',
+                    duration: '00:00',
+                });
+            } else {
+                state.images.push({
+                    id: newId,
+                    title,
+                    category,
+                    url,
+                    views: '0',
+                    likes: 0,
+                });
+            }
+
+            renderAll();
+            closeAddModal();
+            switchAdminView(type === 'video' ? 'videos' : 'images');
+        });
+
+        // ================================================================
+        //  MOBILE MENU
+        // ================================================================
+
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        mobileMenu.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // ================================================================
+        //  KEYBOARD SHORTCUTS
+        // ================================================================
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (!adminPanel.classList.contains('hidden')) closeAdmin();
+                if (!addModal.classList.contains('hidden')) closeAddModal();
+            }
+            // Ctrl+K or Cmd+K to focus search
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                searchDesktop.focus();
+            }
+        });
+
+        // ================================================================
+        //  INIT
+        // ================================================================
+
+        renderAll();
+
+        console.log('✅ QrQ platformasi ishga tushdi!');
+        console.log('📦 State:', state);
+        console.log('🔍 Qidiruv uchun Ctrl+K yoki Cmd+K bosing');
+    </script>
+</body>
+</html>
